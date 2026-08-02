@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Results Tracker — Demo Sample</title>
+  <style>
+    :root{
+      --bg:#f4f7f6;--card:#fff;--text:#17211d;--muted:#68756f;--line:#e0e9e5;
+      --dark:#315f53;--soft:#eef8f4;--accent:#5eaa95;--accent-2:#80c1ae;
+      --good:#16845d;--warn:#c77722;--bad:#cf4b52;--purple:#7657b5;
+      --shadow:0 12px 34px rgba(25,61,51,.07);--shadow-sm:0 5px 16px rgba(25,61,51,.06);
+    }
+    *{box-sizing:border-box}
+    html{background:var(--bg)}
+    body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 82% 0,#e4f3ee 0,transparent 30%),var(--bg);color:var(--text);letter-spacing:-.01em}
+    button,input,select,textarea{font:inherit}
+    .app{display:flex;min-height:100vh}
+    aside{width:274px;background:linear-gradient(170deg,#eef8f4 0%,#e5f2ed 100%);color:#274b42;padding:28px 20px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid #d6e8e1;box-shadow:8px 0 30px rgba(38,83,70,.04);z-index:10}
+    aside::-webkit-scrollbar{width:5px}aside::-webkit-scrollbar-thumb{background:#bad8ce;border-radius:99px}
+    main{flex:1;padding:34px clamp(22px,3.5vw,54px) 60px;overflow:auto;min-width:0}
+    main>section{max-width:1440px;margin:0 auto}
+    h1,h2,h3{margin:0;letter-spacing:-.035em}
+    h2{font-size:clamp(25px,2.4vw,34px);line-height:1.15}
+    h3{font-size:17px}
+    .logo{position:relative;padding:4px 4px 24px;border-bottom:1px solid #d2e5de;margin-bottom:18px}
+    .logo h1{font-size:18px;margin-bottom:5px;color:#274b42}
+    .logo p{font-size:12px;color:#718f86;margin:0;letter-spacing:.01em}
+    .demo-badge{display:inline-flex;align-items:center;margin-bottom:18px;padding:6px 10px;border-radius:999px;background:#e7f7f1;color:#19735d;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .demo-banner{background:#fff8e9;border:1px solid #f2dfb6;color:#805719;border-radius:14px;padding:11px 14px;margin-bottom:20px;font-size:13px;font-weight:650;box-shadow:var(--shadow-sm)}
+    .nav{display:grid;gap:4px}
+    .nav button,.class-btn{width:100%;border:0;background:transparent;text-align:left;padding:11px 13px;border-radius:11px;margin:0;cursor:pointer;color:#58776e;font-size:13px;font-weight:550;transition:background .18s,color .18s,transform .18s}
+    .nav button:hover,.class-btn:hover{background:rgba(255,255,255,.65);color:#315f53;transform:translateX(2px)}
+    .nav button.active,.class-btn.active{background:#fff;color:#315f53;box-shadow:0 5px 16px rgba(55,102,89,.09);font-weight:750}
+    .class-section{margin-top:22px;padding-top:17px;border-top:1px solid #d2e5de}
+    .class-section h3{font-size:10px;color:#819e95;text-transform:uppercase;letter-spacing:.13em;margin:0 12px 9px}
+    .class-section>button:not(.class-btn){margin-top:9px!important;background:rgba(255,255,255,.55);border-color:#d1e3dd;color:#52786d;width:100%}
+    .topbar{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:24px}
+    .subtitle{color:var(--muted);margin-top:8px;line-height:1.5;font-size:14px}
+    .grid{display:grid;gap:18px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:rgba(255,255,255,.94);border:1px solid rgba(212,225,220,.9);border-radius:19px;padding:20px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+    .stat{position:relative;overflow:hidden;min-height:112px}
+    .stat:after{content:"";position:absolute;right:-20px;bottom:-28px;width:82px;height:82px;border-radius:50%;background:var(--soft)}
+    .stat .label{font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+    .stat .value{font-size:32px;font-weight:820;letter-spacing:-.05em;color:var(--dark);position:relative;z-index:1}
+    .controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:650;color:#35443e;transition:all .17s;box-shadow:0 1px 1px rgba(20,50,42,.02)}
+    button:hover,.btn:hover{border-color:#b8d0c7;background:#f8fbfa;transform:translateY(-1px);box-shadow:0 5px 12px rgba(25,61,51,.07)}
+    button.primary{background:var(--dark);color:white;border-color:var(--dark)}
+    button.primary:hover{background:#1a4c40;border-color:#1a4c40}
+    button.blue{background:var(--accent);color:white;border-color:var(--accent)}
+    button.blue:hover{background:#176d58;border-color:#176d58}
+    button.danger{color:var(--bad);background:#fffafa;border-color:#f0d4d6}
+    button.small{padding:6px 9px;font-size:11px;border-radius:8px}
+    input,select,textarea{border:1px solid #d9e4df;border-radius:10px;padding:9px 11px;font-size:13px;background:#fbfdfc;width:100%;color:var(--text);outline:none;transition:border .17s,box-shadow .17s,background .17s}
+    input:focus,select:focus,textarea:focus{border-color:#54a990;background:#fff;box-shadow:0 0 0 3px rgba(31,128,104,.11)}
+    textarea{min-height:38px;resize:vertical}
+    label{font-size:12px;color:var(--muted);font-weight:600}
+    table{width:100%;border-collapse:separate;border-spacing:0;background:#fff}
+    th,td{padding:11px 12px;border-bottom:1px solid #edf2f0;text-align:left;font-size:13px;vertical-align:middle}
+    th{background:#f3f8f6;font-size:11px;font-weight:750;color:#5f716a;text-transform:uppercase;letter-spacing:.045em;position:sticky;top:0;z-index:1}
+    tbody tr{transition:background .15s}tbody tr:hover td{background:#f8fbfa}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;max-width:100%;box-shadow:var(--shadow-sm)}
+    .sticky-col{position:sticky;left:0;background:#fff;z-index:2}
+    th.sticky-col{background:#f3f8f6;z-index:3}
+    .score-input{min-width:80px;max-width:100px}.small-input{min-width:110px}.wide-input{min-width:170px}
+    .pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:var(--soft);color:#256956;font-size:11px;font-weight:700}
+    .rank-row{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;background:#f7faf9;border:1px solid #edf2f0;border-radius:11px;margin:7px 0}
+    .rank-up{color:var(--good);font-weight:750}.rank-down{color:var(--bad);font-weight:750}.rank-same{color:var(--muted);font-weight:750}
+    .muted{color:var(--muted)}.hidden{display:none!important}
+    .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 20px;padding:5px;background:#e9f0ed;border-radius:13px;width:max-content;max-width:100%}
+    .tabs button{background:transparent;border-color:transparent;box-shadow:none;padding:8px 13px}
+    .tabs button.active{background:#fff;color:var(--dark);border-color:#dce7e3;box-shadow:0 3px 9px rgba(25,61,51,.08)}
+    .bar-chart{display:flex;align-items:end;gap:11px;height:210px;padding:22px 16px 28px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fbfdfc,#f3f8f6)}
+    .bar{flex:1;background:linear-gradient(180deg,#55c4a3,#218169);border-radius:8px 8px 2px 2px;min-height:4px;position:relative;box-shadow:inset 0 -8px 14px rgba(10,67,53,.08)}
+    .bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#53655e;margin-bottom:6px}
+    .bar label{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);margin-top:7px;white-space:nowrap}
+    .line-chart{height:250px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,#f8fbfa);padding:13px}
+    svg{width:100%;height:100%}
+    .notice{background:#fff8e9;border:1px solid #f1dfba;border-radius:13px;padding:12px 14px;color:#825a1e;font-size:13px}
+    .form-row{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr)) auto;gap:10px;align-items:end}
+    .assessment-meta{display:grid;grid-template-columns:1.4fr 1fr .8fr auto;gap:10px;align-items:end}
+    @media(max-width:1180px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:1000px){
+      .app{display:block}aside{width:100%;height:auto;position:relative;padding:18px 20px}.logo{padding-bottom:18px}.nav{grid-template-columns:repeat(4,minmax(0,1fr))}.class-section{margin-top:14px}.class-section #classNav{display:flex;gap:5px;overflow:auto}.class-btn{min-width:max-content}.class-section>button:not(.class-btn){width:auto}main{padding:25px 18px 50px}
+      .grid-2,.grid-3,.form-row,.assessment-meta{grid-template-columns:1fr}.topbar{display:block}.topbar .controls{margin-top:16px}
+    }
+    @media(max-width:640px){.nav{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:1fr}.card{padding:16px;border-radius:16px}.topbar{margin-bottom:18px}.tabs{width:100%}.tabs button{flex:1}.logo{margin-bottom:14px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">
+      <h1>Results Tracker</h1>
+      <p>Student results by class</p>
+    </div>
+
+    <div class="nav">
+      <button id="nav-dashboard" class="active" onclick="showPage('dashboard')">Dashboard</button>
+      <button id="nav-allStudents" onclick="showPage('allStudents')">All Students</button>
+      <button id="nav-studentSearch" onclick="showPage('studentSearch')">Student Search</button>
+      <button id="nav-importExport" onclick="showPage('importExport')">Import / Export</button>
+    </div>
+
+    <div class="class-section">
+      <h3>Class Pages</h3>
+      <div id="classNav"></div>
+      <button onclick="addClass()">+ Add Class</button>
+    </div>
+  </aside>
+
+  <main>
+    <section id="page-dashboard"></section>
+    <section id="page-allStudents" class="hidden"></section>
+    <section id="page-studentSearch" class="hidden"></section>
+    <section id="page-importExport" class="hidden"></section>
+    <section id="page-class" class="hidden"></section>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "student_results_tracker_demo_sample_v1";
+
+let data = loadData();
+ensureMemberships();
+let currentPage = "dashboard";
+let currentClass = data.classes[0] || "Sample 7A";
+let currentClassTab = "overview";
+let allStudentsSort = "firstAZ";
+let classStudentsSort = "firstAZ";
+let assessmentScoreSort = {assessmentId:"", direction:"none"};
+let assessmentStudentSort = {field:"", direction:"none"};
+
+function starterData(){
+  return {
+    classes:["Sample 7A","Sample 8B","Sample 11G"],
+    students:[
+      {firstName:"Ava",lastName:"Bennett",preferredName:"Ava",className:"Sample 7A",studentCode:"S7A001",notes:"Fictional sample: participates consistently"},
+      {firstName:"Liam",lastName:"Carter",preferredName:"Liam",className:"Sample 7A",studentCode:"S7A002",notes:"Fictional sample: developing confidence"},
+      {firstName:"Maya",lastName:"Foster",preferredName:"Maya",className:"Sample 7A",studentCode:"S7A003",notes:"Fictional sample: careful written working"},
+      {firstName:"Noah",lastName:"Brooks",preferredName:"Noah",className:"Sample 8B",studentCode:"S8B001",notes:"Fictional sample: strong problem solving"},
+      {firstName:"Zoe",lastName:"Morgan",preferredName:"Zoe",className:"Sample 8B",studentCode:"S8B002",notes:"Fictional sample: benefits from regular revision"},
+      {firstName:"Ethan",lastName:"Reed",preferredName:"Ethan",className:"Sample 8B",studentCode:"S8B003",notes:"Fictional sample: positive classroom engagement"},
+      {firstName:"Sophie",lastName:"Hayes",preferredName:"Sophie",className:"Sample 11G",studentCode:"S11G001",notes:"Fictional sample: strong analytical skills"},
+      {firstName:"Lucas",lastName:"Parker",preferredName:"Luke",className:"Sample 11G",studentCode:"S11G002",notes:"Fictional sample: improving time management"},
+      {firstName:"Isla",lastName:"Turner",preferredName:"Isla",className:"Sample 11G",studentCode:"S11G003",notes:"Fictional sample: consistent study routine"}
+    ],
+    assessments:[
+      {id:uid(),name:"Sample Topic Quiz 1",date:"2026-02-18",className:"Sample 7A",totalMarks:40,results:[
+        {studentCode:"S7A001",score:34,notes:"Fictional sample result"},
+        {studentCode:"S7A002",score:26,notes:"Fictional sample result"},
+        {studentCode:"S7A003",score:31,notes:"Fictional sample result"}
+      ]},
+      {id:uid(),name:"Sample Topic Quiz 2",date:"2026-04-22",className:"Sample 7A",totalMarks:45,results:[
+        {studentCode:"S7A001",score:38,notes:"Maintained strong accuracy"},
+        {studentCode:"S7A002",score:34,notes:"Improved from the previous quiz"},
+        {studentCode:"S7A003",score:37,notes:"Clear written reasoning"}
+      ]},
+      {id:uid(),name:"Sample Skills Check 1",date:"2026-03-04",className:"Sample 8B",totalMarks:50,results:[
+        {studentCode:"S8B001",score:43,notes:"Fictional sample result"},
+        {studentCode:"S8B002",score:32,notes:"Fictional sample result"},
+        {studentCode:"S8B003",score:38,notes:"Fictional sample result"}
+      ]},
+      {id:uid(),name:"Sample Skills Check 2",date:"2026-05-13",className:"Sample 8B",totalMarks:60,results:[
+        {studentCode:"S8B001",score:49,notes:"Strong application of concepts"},
+        {studentCode:"S8B002",score:45,notes:"Noticeable improvement"},
+        {studentCode:"S8B003",score:47,notes:"Consistent performance"}
+      ]},
+      {id:uid(),name:"Sample Assessment 1",date:"2026-03-20",className:"Sample 11G",totalMarks:60,results:[
+        {studentCode:"S11G001",score:51,notes:"Fictional sample result"},
+        {studentCode:"S11G002",score:39,notes:"Fictional sample result"},
+        {studentCode:"S11G003",score:46,notes:"Fictional sample result"}
+      ]},
+      {id:uid(),name:"Sample Assessment 2",date:"2026-06-05",className:"Sample 11G",totalMarks:70,results:[
+        {studentCode:"S11G001",score:61,notes:"Excellent consistency"},
+        {studentCode:"S11G002",score:52,notes:"Improved organisation and accuracy"},
+        {studentCode:"S11G003",score:58,notes:"Strong preparation"}
+      ]}
+    ]
+  };
+}
+
+function loadData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) return JSON.parse(saved);
+  }catch(e){}
+  return starterData();
+}
+
+function ensureMemberships(){
+  if(!data.classMemberships || typeof data.classMemberships !== "object") data.classMemberships = {};
+  (data.classes || []).forEach(c=>{ if(!Array.isArray(data.classMemberships[c])) data.classMemberships[c]=[]; });
+  (data.students || []).forEach(s=>{
+    if(s.className){
+      if(!data.classes.includes(s.className)) data.classes.push(s.className);
+      if(!Array.isArray(data.classMemberships[s.className])) data.classMemberships[s.className]=[];
+      if(!data.classMemberships[s.className].includes(s.studentCode)) data.classMemberships[s.className].push(s.studentCode);
+    }
+  });
+  // Preserve historical class membership from every assessment result.
+  (data.assessments || []).forEach(a=>{
+    if(!data.classes.includes(a.className)) data.classes.push(a.className);
+    if(!Array.isArray(data.classMemberships[a.className])) data.classMemberships[a.className]=[];
+    (a.results || []).forEach(r=>{
+      if(!data.classMemberships[a.className].includes(r.studentCode)) data.classMemberships[a.className].push(r.studentCode);
+    });
+  });
+}
+function addMembership(className, code){
+  if(!className || !code) return;
+  if(!data.classes.includes(className)) data.classes.push(className);
+  if(!Array.isArray(data.classMemberships[className])) data.classMemberships[className]=[];
+  if(!data.classMemberships[className].includes(code)) data.classMemberships[className].push(code);
+}
+function removeMembership(className, code){
+  if(!Array.isArray(data.classMemberships?.[className])) return;
+  data.classMemberships[className]=data.classMemberships[className].filter(x=>x!==code);
+}
+
+function save(){ ensureMemberships(); localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render(); }
+function uid(){ return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2,7); }
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function val(id){ return document.getElementById(id)?.value || ""; }
+function pct(score,total){ if(score==="" || score===null || score===undefined || !Number(total)) return ""; return Math.round((Number(score)/Number(total))*1000)/10; }
+function studentName(s){ return s ? `${s.preferredName || s.firstName || ""} ${s.lastName || ""}`.trim() : ""; }
+function getStudent(code){ return data.students.find(s=>s.studentCode===code); }
+function sortStudents(list, mode="firstAZ"){
+  const sorted = [...list];
+  const get = (s, field) => String(s[field] || "").toLowerCase();
+  sorted.sort((a,b)=>{
+    if(mode === "firstZA") return get(b,"firstName").localeCompare(get(a,"firstName"));
+    if(mode === "lastAZ") return get(a,"lastName").localeCompare(get(b,"lastName"));
+    if(mode === "lastZA") return get(b,"lastName").localeCompare(get(a,"lastName"));
+    return get(a,"firstName").localeCompare(get(b,"firstName"));
+  });
+  return sorted;
+}
+function classStudents(c){ const codes=new Set(data.classMemberships?.[c] || []); return sortStudents(data.students.filter(s=>codes.has(s.studentCode)), classStudentsSort); }
+function classAssessments(c){ return data.assessments.filter(a=>a.className===c).sort((a,b)=>new Date(a.date)-new Date(b.date)); }
+function latestAssessment(c){ const list=classAssessments(c); return list[list.length-1]; }
+function enrichedResults(a){
+  if(!a) return [];
+  return a.results.map(r=>{
+    const s=getStudent(r.studentCode);
+    return {...r, student:s, studentName: studentName(s) || r.studentCode, percentage:pct(r.score,a.totalMarks)};
+  });
+}
+function average(nums){ nums=nums.filter(n=>n!=="" && !isNaN(n)); return nums.length ? Math.round(nums.reduce((a,b)=>a+Number(b),0)/nums.length*10)/10 : 0; }
+function median(nums){
+  nums=nums.filter(n=>n!=="" && !isNaN(n)).map(Number).sort((a,b)=>a-b);
+  if(!nums.length) return 0;
+  const mid=Math.floor(nums.length/2);
+  return nums.length%2 ? nums[mid] : Math.round((nums[mid-1]+nums[mid])/2*10)/10;
+}
+function stats(a){
+  const results=enrichedResults(a).filter(r=>r.percentage!=="" && !isNaN(r.percentage));
+  const ps=results.map(r=>r.percentage);
+  const band = (label, min, max, inclusiveMax=false) => {
+    const students = results
+      .filter(r => r.percentage >= min && (inclusiveMax ? r.percentage <= max : r.percentage < max))
+      .sort((x,y)=>y.percentage-x.percentage || x.studentName.localeCompare(y.studentName));
+    return {label, value:students.length, students};
+  };
+  return {
+    average:average(ps),
+    median:median(ps),
+    highest:ps.length?Math.max(...ps):0,
+    distribution:[
+      band("UG / 0-40",0,40),
+      band("40-50",40,50),
+      band("50-60",50,60),
+      band("60-70",60,70),
+      band("70-80",70,80),
+      band("80-90",80,90),
+      band("90-100",90,100,true)
+    ]
+  };
+}
+
+function assessmentMedian(a){
+  if(!a) return "";
+  const ps = enrichedResults(a).map(r=>r.percentage).filter(p=>p!=="" && !isNaN(p));
+  return ps.length ? median(ps) : "";
+}
+function assessmentAverage(a){
+  if(!a) return "";
+  const ps = enrichedResults(a).map(r=>r.percentage).filter(p=>p!=="" && !isNaN(p));
+  return ps.length ? average(ps) : "";
+}
+function topThree(a){
+  if(!a) return [];
+  const ranks = ranksForAssessment(a);
+  return enrichedResults(a)
+    .filter(r=>r.percentage!=="" && !isNaN(r.percentage))
+    .map(r=>({...r, rank:ranks.get(r.studentCode)?.rank || ""}))
+    .filter(r=>r.rank !== "" && r.rank <= 3)
+    .sort((x,y)=>x.rank-y.rank || y.percentage-x.percentage || x.studentName.localeCompare(y.studentName));
+}
+
+function ranksForAssessment(a){
+  const sorted = enrichedResults(a).filter(r=>r.percentage!=="" && !isNaN(r.percentage)).sort((x,y)=>y.percentage-x.percentage);
+  const map = new Map();
+  let lastPct = null, rank = 0;
+  sorted.forEach((r,i)=>{
+    if(r.percentage !== lastPct){ rank = i + 1; lastPct = r.percentage; }
+    map.set(r.studentCode, {rank, percentage:r.percentage, studentName:r.studentName, score:r.score});
+  });
+  return map;
+}
+function rankChanges(a){
+  if(!a) return [];
+  const list=classAssessments(a.className);
+  const idx=list.findIndex(x=>x.id===a.id);
+  if(idx<=0) return [];
+  const prev=list[idx-1];
+  const prevRanks=ranksForAssessment(prev);
+  const currRanks=ranksForAssessment(a);
+  const rows=[];
+  currRanks.forEach((curr,code)=>{
+    const old=prevRanks.get(code);
+    if(old){
+      rows.push({
+        studentCode:code,
+        studentName:curr.studentName,
+        previousRank:old.rank,
+        currentRank:curr.rank,
+        rankChange:old.rank-curr.rank,
+        previousPercentage:old.percentage,
+        currentPercentage:curr.percentage
+      });
+    }
+  });
+  return rows.sort((a,b)=>b.rankChange-a.rankChange || a.currentRank-b.currentRank);
+}
+function improvedThreeByRank(a){ return rankChanges(a).filter(r=>r.rankChange>0).slice(0,3); }
+
+function showPage(page){
+  currentPage=page;
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById("page-"+page)?.classList.remove("hidden");
+  if(page==="class") document.getElementById("page-class").classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("nav-"+page)?.classList.add("active");
+  render();
+}
+function showClassPage(c){
+  currentClass=c;
+  currentPage="class";
+  currentClassTab="overview";
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById("page-class").classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  render();
+}
+function render(){
+  renderClassNav();
+  renderDashboard();
+  renderAllStudents();
+  renderStudentSearch();
+  renderImportExport();
+  renderClassPage();
+}
+function renderClassNav(){
+  document.getElementById("classNav").innerHTML=data.classes.map(c=>`
+    <button class="class-btn ${currentPage==="class"&&currentClass===c?"active":""}" onclick="showClassPage('${esc(c)}')">${esc(c)}</button>
+  `).join("");
+}
+
+function renderDashboard(){
+  document.getElementById("page-dashboard").innerHTML=`
+    <div class="topbar">
+      <div><h1>Dashboard</h1><p class="subtitle">Overview of fictional sample classes for demonstration.</p></div>
+      <div class="controls">
+        <button onclick="exportBackup()">Export Backup</button>
+        <button onclick="resetDemo()" class="danger">Reset Sample Data</button>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      ${data.classes.map(c=>{
+        const a=latestAssessment(c), st=stats(a), top=topThree(a), imp=improvedThreeByRank(a);
+        return `<div class="card">
+          <h2>${esc(c)}</h2>
+          <p class="subtitle">Latest: ${a ? esc(a.name)+" | "+esc(a.date) : "No assessment yet"}</p>
+          <div class="grid grid-2" style="margin:14px 0">
+            <div class="stat card"><div class="label">Average</div><div class="value">${st.average}%</div></div>
+            <div class="stat card"><div class="label">Students</div><div class="value">${classStudents(c).length}</div></div>
+          </div>
+          <h3>Top 3 Ranks</h3>${rankHtml(top)}
+          <h3 style="margin-top:14px">Biggest Rank Increase</h3>${rankChangeMiniHtml(imp)}
+          <button style="margin-top:14px" onclick="showClassPage('${esc(c)}')" class="primary">Open ${esc(c)} Page</button>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderAllStudents(){
+  const sortedStudents = sortStudents(data.students, allStudentsSort);
+  document.getElementById("page-allStudents").innerHTML=`
+    <div class="topbar">
+      <div><h1>All Students</h1><p class="subtitle">All students across all classes. Add students using the form below, no pop-up needed.</p></div>
+      <div class="controls">
+        <button onclick="exportStudents()">Export Students CSV</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <label>Sort Students</label>
+      <select onchange="allStudentsSort=this.value; renderAllStudents();" style="max-width:260px">
+        <option value="firstAZ" ${allStudentsSort==="firstAZ"?"selected":""}>First Name A to Z</option>
+        <option value="firstZA" ${allStudentsSort==="firstZA"?"selected":""}>First Name Z to A</option>
+        <option value="lastAZ" ${allStudentsSort==="lastAZ"?"selected":""}>Last Name A to Z</option>
+        <option value="lastZA" ${allStudentsSort==="lastZA"?"selected":""}>Last Name Z to A</option>
+      </select>
+    </div>
+    ${inlineStudentForm("all")}
+    ${bulkPasteStudentsBlock("all")}
+    ${studentsTable(sortedStudents)}
+  `;
+}
+
+
+
+function renderStudentSearch(){
+  const rawQ = (document.getElementById("studentGlobalSearch")?.value || "").trim();
+  const q = rawQ.toLowerCase();
+  const matches = q
+    ? data.students.filter(s => `${s.firstName} ${s.lastName} ${s.preferredName} ${s.studentCode} ${s.className}`.toLowerCase().includes(q))
+    : [];
+  const selectedCode = document.getElementById("searchStudentSelect")?.value || matches[0]?.studentCode || "";
+  const selected = matches.find(s=>s.studentCode===selectedCode) || matches[0];
+
+  document.getElementById("page-studentSearch").innerHTML=`
+    <div class="topbar">
+      <div><h1>Student Search</h1><p class="subtitle">Search any student directly by name, preferred name, class or student code. The profile appears immediately below with percentage, class median, class rank and rank changes.</p></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <label>Search Student</label>
+      <input id="studentGlobalSearch" placeholder="Type student name, preferred name or student code..." value="${esc(rawQ)}" oninput="renderStudentSearch()">
+      ${matches.length > 1 ? `
+        <label style="display:block;margin-top:12px">Matching Students</label>
+        <select id="searchStudentSelect" onchange="renderStudentSearch()">
+          ${matches.map(s=>`<option value="${esc(s.studentCode)}" ${s.studentCode===selectedCode?"selected":""}>${esc(studentName(s))} - ${esc(s.className)} (${esc(s.studentCode)})</option>`).join("")}
+        </select>
+      ` : ""}
+    </div>
+    ${!q ? `<div class="card"><p class="muted">Start typing to find a student.</p></div>` : ""}
+    ${q && !matches.length ? `<div class="card"><p class="muted">No matching student found.</p></div>` : ""}
+    ${selected ? studentProfileHtml(selected, true) : ""}
+  `;
+}
+
+function studentProfileHtml(s, fromSearch=false){
+  const rows = studentResults(s.studentCode);
+  const latest = rows[rows.length-1];
+  const summary = studentSummaryStats(rows);
+  return `
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>${esc(studentName(s))}</h2>
+        <p class="subtitle">Class: ${esc(s.className)} | Student Code: ${esc(s.studentCode)}</p>
+        <p>${esc(s.notes || "")}</p>
+        <div class="grid grid-2" style="margin:12px 0">
+          <div class="stat card"><div class="label">Assessments</div><div class="value">${summary.assessments}</div></div>
+          <div class="stat card"><div class="label">Latest %</div><div class="value">${latest ? latest.percentage + "%" : "-"}</div></div>
+          <div class="stat card"><div class="label">Highest %</div><div class="value">${summary.highest}</div></div>
+          <div class="stat card"><div class="label">Average %</div><div class="value">${summary.average}</div></div>
+        </div>
+        <p class="subtitle">Best assessment: ${esc(summary.bestAssessment || "-")}</p>
+        ${fromSearch ? `<button onclick="showClassPage('${esc(s.className)}'); currentClassTab='profiles'; setTimeout(()=>{const el=document.getElementById('profileStudentSelect'); if(el){el.value='${esc(s.studentCode)}';} renderClassPage();},0)">Open in Class Profile Page</button>` : ""}
+      </div>
+      <div class="card">
+        <h2>Results Change</h2>
+        <p class="subtitle">Blue line shows the student's percentage. Purple dashed line shows the class median. The table below is simplified to show percentage, median and class rank movement.</p>
+        ${lineChart(rows)}
+      </div>
+    </div>
+    <div style="margin-top:16px">${studentResultsTable(rows)}</div>
+  `;
+}
+
+function renderImportExport(){
+  document.getElementById("page-importExport").innerHTML=`
+    <div class="topbar">
+      <div><h1>Import / Export</h1><p class="subtitle">CSV files can be opened and edited in Excel.</p></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Import</h2>
+        <p class="subtitle">Import student information, assessment results, or a full JSON backup.</p>
+        <input type="file" id="importFile" accept=".csv,.json" onchange="handleImport(event)" />
+        <div class="notice" style="margin-top:12px">
+          For students CSV, use columns: First Name, Last Name, Preferred Name, Class, Student Code, Notes.<br>
+          For results CSV, use columns: Assessment Name, Assessment Date, Class, Student Code, Score, Total Marks, Notes.
+        </div>
+      </div>
+      <div class="card">
+        <h2>Export</h2>
+        <p class="subtitle">Export files for Excel or backup.</p>
+        <div class="controls">
+          <button onclick="exportStudents()">Export All Students CSV</button>
+          <button onclick="exportAllResults()">Export All Results CSV</button>
+          <button onclick="exportBackup()">Export Full Backup JSON</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderClassPage(){
+  const c=currentClass;
+  const selected=latestAssessment(c);
+  document.getElementById("page-class").innerHTML=`
+    <div class="topbar">
+      <div><h1>${esc(c)}</h1><p class="subtitle">Class page for students, assessments, analysis and individual profiles.</p></div>
+      <div class="controls">
+        <button onclick="copyClassStudents('${esc(c)}')">Copy Students to New Class</button>
+        <button onclick="renameClass('${esc(c)}')">Rename Class</button>
+        <button onclick="deleteClass('${esc(c)}')" class="danger">Delete Class</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${["overview","students","assessments","analysis","profiles"].map(t=>`
+        <button class="${currentClassTab===t?"active":""}" onclick="currentClassTab='${t}'; renderClassPage();">${title(t)}</button>
+      `).join("")}
+    </div>
+
+    ${currentClassTab==="overview" ? classOverview(c, selected) : ""}
+    ${currentClassTab==="students" ? classStudentsPage(c) : ""}
+    ${currentClassTab==="assessments" ? classAssessmentsMatrixPage(c) : ""}
+    ${currentClassTab==="analysis" ? classAnalysisPage(c) : ""}
+    ${currentClassTab==="profiles" ? classProfilesPage(c, classStudents(c)) : ""}
+  `;
+}
+function title(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function classOverview(c,a){
+  const st=stats(a);
+  return `
+    <div class="grid grid-4">
+      <div class="stat card"><div class="label">Students</div><div class="value">${classStudents(c).length}</div></div>
+      <div class="stat card"><div class="label">Assessments</div><div class="value">${classAssessments(c).length}</div></div>
+      <div class="stat card"><div class="label">Latest Average</div><div class="value">${st.average}%</div></div>
+      <div class="stat card"><div class="label">Median</div><div class="value">${st.median}%</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card"><h2>Latest Top 3 Ranks</h2>${rankHtml(topThree(a))}</div>
+      <div class="card"><h2>Latest Biggest Rank Increase</h2>${rankChangeMiniHtml(improvedThreeByRank(a))}</div>
+    </div>
+  `;
+}
+
+function classStudentsPage(c){
+  const students=classStudents(c);
+  return `
+    <div class="topbar">
+      <div><h2>Students in ${esc(c)}</h2><p class="subtitle">Add students directly in the embedded form, then edit details in the table.</p></div>
+      <div class="controls">
+        <button onclick="exportClassStudents('${esc(c)}')">Export Class Students CSV</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <label>Sort Students</label>
+      <select onchange="classStudentsSort=this.value; renderClassPage();" style="max-width:260px">
+        <option value="firstAZ" ${classStudentsSort==="firstAZ"?"selected":""}>First Name A to Z</option>
+        <option value="firstZA" ${classStudentsSort==="firstZA"?"selected":""}>First Name Z to A</option>
+        <option value="lastAZ" ${classStudentsSort==="lastAZ"?"selected":""}>Last Name A to Z</option>
+        <option value="lastZA" ${classStudentsSort==="lastZA"?"selected":""}>Last Name Z to A</option>
+      </select>
+    </div>
+    ${inlineStudentForm(c)}
+    ${studentsTable(students)}
+  `;
+}
+
+function inlineStudentForm(className){
+  const defaultClass = className === "all" ? (currentClass || data.classes[0] || "") : className;
+  const suffix = className.replace(/[^a-zA-Z0-9]/g,"_");
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <h2>Add New Student</h2>
+      <p class="subtitle">Fill in the fields and click Add Student. Preferred Name is optional; if blank, First Name will be used automatically.</p>
+      <div class="form-row" style="margin-top:12px">
+        <label>First Name<input id="newFirst_${suffix}" placeholder="First name"></label>
+        <label>Last Name<input id="newLast_${suffix}" placeholder="Last name"></label>
+        <label>Preferred Name<input id="newPreferred_${suffix}" placeholder="Optional"></label>
+        <label>Class<input id="newClass_${suffix}" value="${esc(defaultClass)}" placeholder="Class"></label>
+        <label>Student Code<input id="newCode_${suffix}" placeholder="Student code"></label>
+        <label>Notes<input id="newNotes_${suffix}" placeholder="Notes"></label>
+        <button class="primary" onclick="addStudentFromForm('${suffix}')">Add Student</button>
+      </div>
+    </div>
+
+  `;
+}
+
+
+function bulkPasteStudentsBlock(suffix){
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <h2>Quick Add Many Students</h2>
+      <p class="subtitle">
+        Copy rows from Excel and paste here. Recommended columns:
+        First Name | Last Name | Preferred Name | Class | Student Code | Notes.
+        Preferred Name is optional. If it is blank, First Name will be used.
+      </p>
+      <textarea id="pasteStudents_${suffix}" style="width:100%;min-height:120px;margin-top:10px" placeholder="Example:
+Ava\tBennett\tAva\tSample 7A\tS7A001\tFictional sample note
+Liam\tCarter\t\tSample 7A\tS7A002\tFictional sample note"></textarea>
+      <div class="controls" style="margin-top:10px">
+        <button class="blue" onclick="addPastedStudents('${suffix}')">Add Pasted Students</button>
+        <button onclick="document.getElementById('pasteStudents_${suffix}').value=''">Clear</button>
+      </div>
+    </div>
+  `;
+}
+
+function classAssessmentsMatrixPage(c){
+  const students=classStudents(c);
+  const assessments=[...classAssessments(c)].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return `
+    <div class="topbar">
+      <div><h2>Assessments for ${esc(c)}</h2><p class="subtitle">All assessments are shown on one page. The most recent assessment is always on the far left; the earliest assessment is on the far right.</p></div>
+      <div class="controls">
+        <button onclick="exportClassResults('${esc(c)}')">Export Class Results CSV</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Add Assessment Column</h2>
+      <div class="assessment-meta" style="margin-top:12px">
+        <label>Assessment Name<input id="newAssessmentName" placeholder="e.g. Sample Assessment 3"></label>
+        <label>Assessment Date<input id="newAssessmentDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+        <label>Total Marks<input id="newAssessmentTotal" type="number" value="100"></label>
+        <button class="primary" onclick="addAssessmentColumn('${esc(c)}')">Add Column</button>
+      </div>
+    </div>
+
+    ${bulkPasteScoresBlock(c)}
+
+    ${assessments.length ? assessmentMatrixTable(c, students, assessments) : `<div class="card">No assessments yet. Use the form above to add the first assessment column, or paste scores below to create one quickly.</div>`}
+  `;
+}
+
+
+function bulkPasteScoresBlock(className){
+  const suffix = className.replace(/[^a-zA-Z0-9]/g,"_");
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <h2>Quick Paste Scores from Excel</h2>
+      <p class="subtitle">
+        Copy scores from Excel and paste here. This will create a new assessment if it does not already exist, or update the matching assessment if the same name and date already exist.
+      </p>
+      <div class="assessment-meta" style="margin-top:12px">
+        <label>Assessment Name<input id="pasteScoreAssessmentName_${suffix}" placeholder="e.g. Sample Assessment 3"></label>
+        <label>Assessment Date<input id="pasteScoreAssessmentDate_${suffix}" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+        <label>Total Marks<input id="pasteScoreTotal_${suffix}" type="number" value="100"></label>
+        <button class="blue" onclick="addPastedScores('${esc(className)}','${suffix}')">Import Scores</button>
+      </div>
+      <textarea id="pasteScores_${suffix}" style="width:100%;min-height:120px;margin-top:10px" placeholder="Recommended:
+Student Code\tScore\tNotes
+S7A001\t34\t
+S7A002\t29\tFictional sample note
+
+Also supported:
+First Name\tLast Name\tScore
+Ava\tBennett\t34
+
+or:
+Student Name\tScore
+Ava Bennett\t34
+
+or if first names are unique in the class:
+First Name\tScore
+Ava\t34"></textarea>
+      <div class="controls" style="margin-top:10px">
+        <button onclick="document.getElementById('pasteScores_${suffix}').value=''">Clear</button>
+      </div>
+    </div>
+  `;
+}
+
+function sortStudentsByAssessmentScore(students, assessmentId, direction){
+  if(!assessmentId || direction === "none") return students;
+  const assessment = data.assessments.find(a=>a.id===assessmentId);
+  if(!assessment) return students;
+  const scoreFor = (studentCode) => {
+    const r = assessment.results.find(x=>x.studentCode===studentCode);
+    const n = Number(r?.score);
+    return r && r.score !== "" && !Number.isNaN(n) ? n : null;
+  };
+  return [...students].sort((a,b)=>{
+    const sa = scoreFor(a.studentCode);
+    const sb = scoreFor(b.studentCode);
+    if(sa === null && sb === null) return studentName(a).localeCompare(studentName(b));
+    if(sa === null) return 1;
+    if(sb === null) return -1;
+    return direction === "asc" ? sa - sb : sb - sa;
+  });
+}
+
+function sortStudentsForAssessmentMatrix(students){
+  if(assessmentStudentSort.field && assessmentStudentSort.direction !== "none"){
+    const field = assessmentStudentSort.field;
+    const direction = assessmentStudentSort.direction;
+    return [...students].sort((a,b)=>{
+      const av = field === "name" ? studentName(a) : String(a.studentCode || "");
+      const bv = field === "name" ? studentName(b) : String(b.studentCode || "");
+      const result = av.toLowerCase().localeCompare(bv.toLowerCase(), undefined, {numeric:true});
+      return direction === "asc" ? result : -result;
+    });
+  }
+  return sortStudentsByAssessmentScore(students, assessmentScoreSort.assessmentId, assessmentScoreSort.direction);
+}
+
+function toggleAssessmentStudentSort(field){
+  assessmentScoreSort = {assessmentId:"", direction:"none"};
+  if(assessmentStudentSort.field !== field){
+    assessmentStudentSort = {field, direction:"asc"};
+  } else if(assessmentStudentSort.direction === "asc"){
+    assessmentStudentSort.direction = "desc";
+  } else if(assessmentStudentSort.direction === "desc"){
+    assessmentStudentSort = {field:"", direction:"none"};
+  } else {
+    assessmentStudentSort = {field, direction:"asc"};
+  }
+  renderClassPage();
+}
+
+function assessmentStudentSortLabel(field){
+  if(assessmentStudentSort.field !== field || assessmentStudentSort.direction === "none"){
+    return field === "name" ? "Sort Name" : "Sort Code";
+  }
+  const arrow = assessmentStudentSort.direction === "asc" ? "↑" : "↓";
+  return field === "name" ? `Name ${arrow}` : `Code ${arrow}`;
+}
+
+function toggleAssessmentScoreSort(assessmentId){
+  assessmentStudentSort = {field:"", direction:"none"};
+  if(assessmentScoreSort.assessmentId !== assessmentId){
+    assessmentScoreSort = {assessmentId, direction:"desc"};
+  } else if(assessmentScoreSort.direction === "desc"){
+    assessmentScoreSort.direction = "asc";
+  } else if(assessmentScoreSort.direction === "asc"){
+    assessmentScoreSort = {assessmentId:"", direction:"none"};
+  } else {
+    assessmentScoreSort = {assessmentId, direction:"desc"};
+  }
+  renderClassPage();
+}
+
+function assessmentSortLabel(assessmentId){
+  if(assessmentScoreSort.assessmentId !== assessmentId || assessmentScoreSort.direction === "none") return "Sort Score";
+  return assessmentScoreSort.direction === "desc" ? "Score ↓" : "Score ↑";
+}
+
+function assessmentMatrixTable(c, students, assessments){
+  const displayStudents = sortStudentsForAssessmentMatrix(students);
+  return `
+    <div class="table-wrap">
+      <table id="assessmentScoreGrid">
+        <thead>
+          <tr>
+            <th class="sticky-col">Student<br><button class="small" onclick="toggleAssessmentStudentSort('name')">${assessmentStudentSortLabel('name')}</button></th>
+            <th>Student Code<br><button class="small" onclick="toggleAssessmentStudentSort('code')">${assessmentStudentSortLabel('code')}</button></th>
+            ${assessments.map(a=>`
+              <th>
+                <div style="min-width:180px">
+                  <input class="wide-input" value="${esc(a.name)}" onchange="updateAssessment('${a.id}','name',this.value)">
+                  <input class="small-input" type="date" value="${esc(a.date)}" onchange="updateAssessment('${a.id}','date',this.value)" style="margin-top:6px">
+                  <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+                    <span class="muted">/</span>
+                    <input class="score-input" type="number" value="${esc(a.totalMarks)}" onchange="updateAssessment('${a.id}','totalMarks',this.value)">
+                    <button class="small" onclick="toggleAssessmentScoreSort('${a.id}')">${assessmentSortLabel(a.id)}</button>
+                    <button class="small danger" onclick="deleteAssessment('${a.id}')">Delete</button>
+                  </div>
+                </div>
+              </th>
+            `).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${displayStudents.map((s,rowIndex)=>`
+            <tr>
+              <td class="sticky-col"><strong>${esc(studentName(s))}</strong></td>
+              <td>${esc(s.studentCode)}</td>
+              ${assessments.map((a,colIndex)=>{
+                const r=getOrCreateResult(a,s.studentCode,false);
+                return `<td>
+                  <input class="score-input score-grid-cell" type="number" step="any"
+                    data-row="${rowIndex}" data-col="${colIndex}"
+                    data-assessment-id="${esc(a.id)}" data-student-code="${esc(s.studentCode)}"
+                    value="${esc(r?.score ?? "")}"
+                    oninput="updateResultCell(this)"
+                    onkeydown="handleScoreGridKeydown(event,this)"
+                    onpaste="handleScoreGridPaste(event,this)">
+                  <div class="muted score-percent" style="font-size:12px;margin-top:4px">${pct(r?.score ?? "", a.totalMarks) || "-"}%</div>
+                </td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function classAnalysisPage(c){
+  const assessments=classAssessments(c);
+  const selectedId=document.getElementById("analysisAssessmentSelect")?.value || latestAssessment(c)?.id || "";
+  const selected=assessments.find(a=>a.id===selectedId) || latestAssessment(c);
+  if(!selected) return `<div class="card">No assessment yet. Create an assessment first.</div>`;
+  const st=stats(selected);
+  const changes=rankChanges(selected);
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <label>Select Assessment</label>
+      <select id="analysisAssessmentSelect" onchange="renderClassPage()">
+        ${assessments.map(a=>`<option value="${a.id}" ${a.id===selected.id?"selected":""}>${esc(a.date)} - ${esc(a.name)}</option>`).join("")}
+      </select>
+      <p class="subtitle">Rank movement compares this assessment with the previous assessment in the same class. Each semester uses its own saved class membership and assessment records.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="stat card"><div class="label">Average</div><div class="value">${st.average}%</div></div>
+      <div class="stat card"><div class="label">Highest %</div><div class="value">${st.highest}%</div></div>
+      <div class="stat card"><div class="label">Median</div><div class="value">${st.median}%</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card"><h2>Score Distribution</h2><p class="subtitle">Each band shows the number of students. Student names are hidden until you click to show them. UG means under 40%.</p>${barChart(st.distribution)}${distributionStudentsHtml(st.distribution)}</div>
+      <div class="card"><h2>Top 3 Ranks</h2><p class="subtitle">Shows every student ranked 1st, 2nd or 3rd, including ties.</p>${rankHtml(topThree(selected))}</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Rank Movement Compared with Previous Assessment</h2>
+      <p class="subtitle">Positive movement means the student moved up in class ranking.</p>
+      ${rankChangeTable(changes)}
+    </div>
+  `;
+}
+
+
+function classProfilesPage(c, students){
+  const selectedCode=document.getElementById("profileStudentSelect")?.value || students[0]?.studentCode || "";
+  const s=students.find(x=>x.studentCode===selectedCode) || students[0];
+  if(!s) return `<div class="card">No students in this class yet.</div>`;
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <label>Select Student</label>
+      <select id="profileStudentSelect" onchange="renderClassPage()">
+        ${students.map(st=>`<option value="${esc(st.studentCode)}" ${st.studentCode===s.studentCode?"selected":""}>${esc(studentName(st))} (${esc(st.studentCode)})</option>`).join("")}
+      </select>
+    </div>
+    ${studentProfileHtml(s, false)}
+  `;
+}
+
+function studentsTable(students){
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>First Name</th><th>Last Name</th><th>Preferred Name</th><th>Class</th><th>Student Code</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody>
+          ${students.map(s=>`<tr>
+            <td><input value="${esc(s.firstName)}" onchange="updateStudent('${esc(s.studentCode)}','firstName',this.value)"></td>
+            <td><input value="${esc(s.lastName)}" onchange="updateStudent('${esc(s.studentCode)}','lastName',this.value)"></td>
+            <td><input value="${esc(s.preferredName)}" onchange="updateStudent('${esc(s.studentCode)}','preferredName',this.value)"></td>
+            <td><input value="${esc(s.className)}" onchange="updateStudent('${esc(s.studentCode)}','className',this.value)"></td>
+            <td><input value="${esc(s.studentCode)}" onchange="updateStudentCode('${esc(s.studentCode)}',this.value)"></td>
+            <td><input value="${esc(s.notes)}" onchange="updateStudent('${esc(s.studentCode)}','notes',this.value)"></td>
+            <td><button class="danger small" onclick="deleteStudent('${esc(s.studentCode)}')">Delete</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function distributionStudentsHtml(rows){
+  if(!rows || !rows.length) return "";
+  return `<details style="margin-top:14px">
+    <summary style="cursor:pointer;font-weight:700;color:#2563eb">Click to show / hide student names in each band</summary>
+    <div style="margin-top:10px">${rows.map(row=>{
+      const names = row.students && row.students.length
+        ? row.students.map(r=>`${esc(r.studentName)} <span class="muted">(${esc(r.percentage)}%)</span>`).join(", ")
+        : `<span class="muted">No students</span>`;
+      return `<div class="rank-row"><span><strong>${esc(row.label)}</strong> <span class="muted">(${row.value})</span><br><span style="font-size:12px">${names}</span></span></div>`;
+    }).join("")}</div>
+  </details>`;
+}
+
+function rankHtml(rows){
+  if(!rows || !rows.length) return `<p class="muted">No data yet.</p>`;
+  return rows.map((r,i)=>{
+    const rank = r.rank || (i+1);
+    return `<div class="rank-row"><span>Rank ${rank}: ${esc(r.studentName)}</span><strong>${r.percentage}%</strong></div>`;
+  }).join("");
+}
+function rankChangeMiniHtml(rows){
+  if(!rows || !rows.length) return `<p class="muted">Need at least two assessments.</p>`;
+  return rows.map((r,i)=>`<div class="rank-row"><span>${i+1}. ${esc(r.studentName)}</span><strong class="rank-up">↑ ${r.rankChange}</strong></div>`).join("");
+}
+function rankChangeTable(rows){
+  if(!rows.length) return `<p class="muted">Need at least two assessments with matching students.</p>`;
+  return `<div class="table-wrap" style="margin-top:12px"><table>
+    <thead><tr><th>Student</th><th>Previous Rank</th><th>Current Rank</th><th>Rank Change</th></tr></thead>
+    <tbody>
+      ${rows.map(r=>{
+        const cls=r.rankChange>0?"rank-up":r.rankChange<0?"rank-down":"rank-same";
+        const label=r.rankChange>0?`↑ ${r.rankChange}`:r.rankChange<0?`↓ ${Math.abs(r.rankChange)}`:"No change";
+        return `<tr><td>${esc(r.studentName)}</td><td>${r.previousRank}</td><td>${r.currentRank}</td><td class="${cls}">${label}</td></tr>`;
+      }).join("")}
+    </tbody>
+  </table></div>`;
+}
+function barChart(rows){
+  const max=Math.max(1,...rows.map(r=>r.value));
+  return `<div class="bar-chart">${rows.map(r=>`<div class="bar" style="height:${Math.max(5,r.value/max*160)}px"><span>${r.value}</span><label>${r.label}</label></div>`).join("")}</div>`;
+}
+function lineChart(rows){
+  if(!rows.length) return `<p class="muted">No results yet.</p>`;
+  const w=760,h=320,padLeft=44,padRight=44,padTop=44,padBottom=82;
+  const valid=rows.filter(r=>r.percentage!=="" && !isNaN(r.percentage));
+  if(!valid.length) return `<p class="muted">No valid percentages yet.</p>`;
+
+  const plotWidth=w-padLeft-padRight;
+  const plotHeight=h-padTop-padBottom;
+  const makePoints = (key) => valid
+    .filter(r=>r[key]!=="" && !isNaN(r[key]))
+    .map((r)=>{
+      const originalIndex = valid.findIndex(x=>x.date===r.date && x.assessment===r.assessment);
+      const x=padLeft + (valid.length===1 ? 0 : originalIndex*plotWidth/(valid.length-1));
+      const y=padTop + (1-Number(r[key])/100)*plotHeight;
+      return {x,y,label:r.date,p:r[key],assessment:r.assessment,rank:r.rank};
+    });
+
+  const studentPoints=makePoints("percentage");
+  const medianPoints=makePoints("classMedian");
+  const poly=studentPoints.map(p=>`${p.x},${p.y}`).join(" ");
+  const medPoly=medianPoints.map(p=>`${p.x},${p.y}`).join(" ");
+
+  const yTicks=[0,25,50,75,100];
+  const xLabels=valid.map((r,i)=>{
+    const x=padLeft + (valid.length===1 ? 0 : i*plotWidth/(valid.length-1));
+    const topic=String(r.assessment || "");
+    const shortTopic=topic.length>24 ? topic.slice(0,22)+"…" : topic;
+    return `<text x="${x}" y="${h-padBottom+24}" text-anchor="middle" font-size="10" fill="#6b7280">
+      <tspan x="${x}" dy="0">${esc(r.date.slice(5))}</tspan>
+      <tspan x="${x}" dy="14" font-weight="600">${esc(shortTopic)}</tspan>
+      <title>${esc(topic)}</title>
+    </text>`;
+  }).join("");
+
+  return `<div class="line-chart" style="height:350px"><svg viewBox="0 0 ${w} ${h}">
+    <rect x="0" y="0" width="${w}" height="${h}" fill="white"></rect>
+    ${yTicks.map(t=>{
+      const y=padTop+(1-t/100)*plotHeight;
+      return `<line x1="${padLeft}" y1="${y}" x2="${w-padRight}" y2="${y}" stroke="#eef2f7"/><text x="10" y="${y+4}" font-size="11" fill="#6b7280">${t}%</text>`;
+    }).join("")}
+    <line x1="${padLeft}" y1="${h-padBottom}" x2="${w-padRight}" y2="${h-padBottom}" stroke="#e5e7eb"/>
+    <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${h-padBottom}" stroke="#e5e7eb"/>
+    <text x="${padLeft}" y="18" font-size="12" fill="#2563eb">● Student percentage</text>
+    <text x="190" y="18" font-size="12" fill="#7c3aed">● Class median</text>
+    <polyline fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="7 5" points="${medPoly}"/>
+    <polyline fill="none" stroke="#2563eb" stroke-width="3.5" points="${poly}"/>
+    ${medianPoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#7c3aed"><title>${esc(p.assessment)}: Class median ${p.p}%</title></circle>`).join("")}
+    ${studentPoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#2563eb"><title>${esc(p.assessment)}: Student ${p.p}% | Rank ${p.rank || "-"}</title></circle>`).join("")}
+    ${studentPoints.map(p=>`<text x="${p.x}" y="${p.y-10}" text-anchor="middle" font-size="10" fill="#2563eb">${p.p}%</text>`).join("")}
+    ${medianPoints.map(p=>`<text x="${p.x}" y="${p.y+18}" text-anchor="middle" font-size="10" fill="#7c3aed">${p.p}%</text>`).join("")}
+    ${xLabels}
+  </svg></div>`;
+}
+function studentResults(code){
+  const rows = data.assessments
+    .filter(a=>a.results.some(r=>r.studentCode===code))
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .map(a=>{
+      const r=a.results.find(x=>x.studentCode===code);
+      const studentPct = pct(r.score,a.totalMarks);
+      const rankInfo = ranksForAssessment(a).get(code);
+      const med = assessmentMedian(a);
+      const diff = (studentPct !== "" && med !== "") ? Math.round((studentPct - med) * 10) / 10 : "";
+      return {
+        date:a.date,
+        assessment:a.name,
+        className:a.className,
+        score:r.score,
+        totalMarks:a.totalMarks,
+        percentage:studentPct,
+        classMedian:med,
+        differenceFromMedian:diff,
+        rank:rankInfo ? rankInfo.rank : "",
+        notes:r.notes
+      };
+    });
+
+  return rows.map((row,index)=>{
+    const previous = index > 0 ? rows[index-1] : null;
+    const rankChange = previous && row.rank !== "" && previous.rank !== "" ? previous.rank - row.rank : "";
+    const percentChange = previous && row.percentage !== "" && previous.percentage !== "" ? Math.round((row.percentage - previous.percentage) * 10) / 10 : "";
+    return {...row, previousRank: previous ? previous.rank : "", rankChange, percentChange};
+  });
+}
+
+function studentSummaryStats(rows){
+  const valid = rows.filter(r => r.percentage !== "" && !isNaN(r.percentage));
+  if(!valid.length){
+    return {highest:"-", average:"-", assessments: rows.length, bestAssessment:""};
+  }
+  const highestRow = valid.reduce((best, r) => Number(r.percentage) > Number(best.percentage) ? r : best, valid[0]);
+  const avg = Math.round((valid.reduce((sum,r)=>sum+Number(r.percentage),0) / valid.length) * 10) / 10;
+  return {
+    highest: highestRow.percentage + "%",
+    average: avg + "%",
+    assessments: rows.length,
+    bestAssessment: `${highestRow.assessment} (${highestRow.date})`
+  };
+}
+
+function studentResultsTable(rows){
+  return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Assessment</th><th>Score</th><th>Total</th><th>Percentage</th><th>Class Median</th><th>Class Rank</th><th>Rank Change</th><th>Notes</th></tr></thead><tbody>
+    ${rows.map(r=>{
+      const change = r.rankChange;
+      const cls = change === "" ? "" : change > 0 ? "rank-up" : change < 0 ? "rank-down" : "rank-same";
+      const label = change === "" ? "-" : change > 0 ? `↑ ${change}` : change < 0 ? `↓ ${Math.abs(change)}` : "No change";
+      return `<tr><td>${esc(r.date)}</td><td>${esc(r.assessment)}</td><td>${esc(r.score)}</td><td>${esc(r.totalMarks)}</td><td><strong>${esc(r.percentage)}%</strong></td><td>${esc(r.classMedian)}%</td><td><strong>${esc(r.rank || "-")}</strong></td><td class="${cls}">${label}</td><td>${esc(r.notes)}</td></tr>`;
+    }).join("")}
+  </tbody></table></div>`;
+}
+
+function addClass(){
+  const name=prompt("Enter class name, for example Sample 9C:");
+  if(!name) return;
+  if(!data.classes.includes(name)) data.classes.push(name);
+  if(!Array.isArray(data.classMemberships[name])) data.classMemberships[name]=[];
+  currentClass=name; currentPage="class"; save(); showClassPage(name);
+}
+function copyClassStudents(sourceClass){
+  const suggested = sourceClass.endsWith("_S1") ? sourceClass.slice(0,-3)+"_S2" : sourceClass+"_S2";
+  const target=prompt("New class name:", suggested);
+  if(!target || target===sourceClass) return;
+  if(data.classes.includes(target) && !confirm(`${target} already exists. Add the copied students to it?`)) return;
+  if(!data.classes.includes(target)) data.classes.push(target);
+  if(!Array.isArray(data.classMemberships[target])) data.classMemberships[target]=[];
+  (data.classMemberships[sourceClass] || []).forEach(code=>addMembership(target,code));
+  currentClass=target; currentPage="class"; currentClassTab="students"; save(); showClassPage(target);
+  alert(`Copied ${(data.classMemberships[sourceClass]||[]).length} students from ${sourceClass} to ${target}. Semester 1 records and rankings were not changed.`);
+}
+function renameClass(oldName){
+  const name=prompt("New class name:", oldName);
+  if(!name || name===oldName) return;
+  data.classes=data.classes.map(c=>c===oldName?name:c);
+  if(data.classMemberships[oldName]){ data.classMemberships[name]=data.classMemberships[oldName]; delete data.classMemberships[oldName]; }
+  data.students.forEach(s=>{ if(s.className===oldName) s.className=name; });
+  data.assessments.forEach(a=>{ if(a.className===oldName) a.className=name; });
+  currentClass=name; save();
+}
+function deleteClass(c){
+  if(!confirm("Delete this class page? Students and assessments in this class will also be removed.")) return;
+  data.classes=data.classes.filter(x=>x!==c);
+  delete data.classMemberships[c];
+  data.assessments=data.assessments.filter(a=>a.className!==c);
+  // Keep master student records because the same student may belong to another semester/class.
+  data.students=data.students.filter(s=>Object.values(data.classMemberships).some(list=>list.includes(s.studentCode)));
+  currentClass=data.classes[0] || "";
+  currentPage="dashboard"; save(); showPage("dashboard");
+}
+function addStudentFromForm(suffix){
+  const first=val("newFirst_"+suffix), last=val("newLast_"+suffix), preferred=val("newPreferred_"+suffix);
+  const className=val("newClass_"+suffix), code=val("newCode_"+suffix), notes=val("newNotes_"+suffix);
+  if(!code){ alert("Student Code is required."); return; }
+  const existing=getStudent(code);
+  if(existing){
+    addMembership(className,code);
+    existing.firstName=first||existing.firstName||""; existing.lastName=last||existing.lastName||"";
+    existing.preferredName=preferred||existing.preferredName||first||""; existing.notes=notes||existing.notes||"";
+    save(); alert("Existing student added to this class. Their earlier semester records remain unchanged."); return;
+  }
+  if(className && !data.classes.includes(className)) data.classes.push(className);
+  data.students.push({firstName:first,lastName:last,preferredName:preferred || first,className,studentCode:code,notes});
+  addMembership(className,code);
+  save();
+}
+
+function addPastedStudents(suffix){
+  const text = val("pasteStudents_"+suffix).trim();
+  const defaultClass = suffix === "all" ? "" : (val("newClass_"+suffix) || currentClass || data.classes[0] || "");
+  if(!text){ alert("Please paste student rows first."); return; }
+
+  const lines = text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  let added = 0, updated = 0, skipped = 0;
+  const warnings = [];
+
+  lines.forEach((line,index)=>{
+    let cols = line.includes("\t") ? line.split("\t") : splitCsvLine(line);
+    cols = cols.map(x=>String(x || "").trim());
+
+    const joined = cols.join(" ").toLowerCase();
+    if(index === 0 && (joined.includes("first") || joined.includes("student code") || joined.includes("preferred"))){
+      return;
+    }
+
+    let firstName="", lastName="", preferredName="", className=defaultClass, studentCode="", notes="";
+
+    if(cols.length >= 6){
+      [firstName,lastName,preferredName,className,studentCode,notes] = cols;
+    } else if(cols.length === 5){
+      if(suffix === "all"){
+        [firstName,lastName,preferredName,className,studentCode] = cols;
+      } else {
+        [firstName,lastName,preferredName,studentCode,notes] = cols;
+      }
+    } else if(cols.length === 4){
+      if(suffix === "all"){
+        [firstName,lastName,className,studentCode] = cols;
+        preferredName = firstName;
+      } else {
+        [firstName,lastName,preferredName,studentCode] = cols;
+      }
+    } else if(cols.length === 3){
+      [firstName,lastName,studentCode] = cols;
+      preferredName = firstName;
+    } else {
+      skipped++;
+      warnings.push(`Row ${index+1}: Not enough columns`);
+      return;
+    }
+
+    if(!studentCode){
+      skipped++;
+      warnings.push(`Row ${index+1}: Missing Student Code`);
+      return;
+    }
+
+    if(className && !data.classes.includes(className)) data.classes.push(className);
+
+    const existing = getStudent(studentCode);
+    if(existing){
+      existing.firstName = firstName || existing.firstName || "";
+      existing.lastName = lastName || existing.lastName || "";
+      existing.preferredName = preferredName || existing.preferredName || firstName || "";
+      if(!existing.className) existing.className = className || "";
+      existing.notes = notes || existing.notes || "";
+      addMembership(className,studentCode);
+      updated++;
+    } else {
+      data.students.push({firstName,lastName,preferredName:preferredName || firstName,className,studentCode,notes});
+      addMembership(className,studentCode);
+      added++;
+    }
+  });
+
+  save();
+  alert(`Added ${added} students. Updated ${updated} students. Skipped ${skipped}.` + (warnings.length ? "\n" + warnings.slice(0,8).join("\n") : ""));
+}
+
+function splitCsvLine(line){
+  const out=[]; let value="", inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i], next=line[i+1];
+    if(ch === '"' && inQ && next === '"'){ value += '"'; i++; }
+    else if(ch === '"'){ inQ = !inQ; }
+    else if(ch === "," && !inQ){ out.push(value); value=""; }
+    else value += ch;
+  }
+  out.push(value);
+  return out;
+}
+
+
+function normaliseName(value){
+  return String(value || "").toLowerCase().replace(/\s+/g," ").trim();
+}
+
+function findStudentForScoreImport(className, cols){
+  const students = classStudents(className);
+
+  const byCode = (code) => students.find(s => String(s.studentCode).toLowerCase() === String(code || "").toLowerCase());
+
+  const byFullName = (name) => students.find(s => {
+    const full1 = normaliseName(`${s.firstName} ${s.lastName}`);
+    const full2 = normaliseName(`${s.preferredName || s.firstName} ${s.lastName}`);
+    const full3 = normaliseName(`${s.lastName} ${s.firstName}`);
+    return [full1, full2, full3].includes(normaliseName(name));
+  });
+
+  const byFirstLast = (first,last) => students.find(s =>
+    normaliseName(s.firstName) === normaliseName(first) && normaliseName(s.lastName) === normaliseName(last)
+  );
+
+  // Also support matching by single First Name or Preferred Name.
+  // This only auto-matches when the name is unique in that class.
+  const bySingleName = (name) => {
+    const target = normaliseName(name);
+    const matches = students.filter(s =>
+      normaliseName(s.firstName) === target ||
+      normaliseName(s.preferredName) === target ||
+      normaliseName(studentName(s)) === target
+    );
+    return matches.length === 1 ? matches[0] : null;
+  };
+
+  if(cols.length >= 3){
+    const codeMatch = byCode(cols[0]);
+    if(codeMatch) return {student: codeMatch, scoreIndex: 1, notesIndex: 2};
+
+    const firstLastMatch = byFirstLast(cols[0], cols[1]);
+    if(firstLastMatch) return {student: firstLastMatch, scoreIndex: 2, notesIndex: 3};
+
+    const fullNameMatch = byFullName(cols[0]);
+    if(fullNameMatch) return {student: fullNameMatch, scoreIndex: 1, notesIndex: 2};
+
+    const singleNameMatch = bySingleName(cols[0]);
+    if(singleNameMatch) return {student: singleNameMatch, scoreIndex: 1, notesIndex: 2};
+  }
+
+  if(cols.length >= 2){
+    const codeMatch = byCode(cols[0]);
+    if(codeMatch) return {student: codeMatch, scoreIndex: 1, notesIndex: 2};
+
+    const fullNameMatch = byFullName(cols[0]);
+    if(fullNameMatch) return {student: fullNameMatch, scoreIndex: 1, notesIndex: 2};
+
+    const singleNameMatch = bySingleName(cols[0]);
+    if(singleNameMatch) return {student: singleNameMatch, scoreIndex: 1, notesIndex: 2};
+  }
+
+  return {student: null, scoreIndex: -1, notesIndex: -1};
+}
+
+function addPastedScores(className, suffix){
+  const assessmentName = val("pasteScoreAssessmentName_"+suffix).trim();
+  const assessmentDate = val("pasteScoreAssessmentDate_"+suffix).trim() || new Date().toISOString().slice(0,10);
+  const totalMarks = Number(val("pasteScoreTotal_"+suffix) || 100);
+  const pasted = val("pasteScores_"+suffix).trim();
+
+  if(!assessmentName){ alert("Assessment Name is required."); return; }
+  if(!pasted){ alert("Please paste scores first."); return; }
+  if(!totalMarks || totalMarks <= 0){ alert("Total Marks must be greater than 0."); return; }
+
+  let assessment = data.assessments.find(a =>
+    a.className === className &&
+    normaliseName(a.name) === normaliseName(assessmentName) &&
+    a.date === assessmentDate
+  );
+
+  if(!assessment){
+    assessment = {
+      id: uid(),
+      name: assessmentName,
+      date: assessmentDate,
+      className,
+      totalMarks,
+      results: classStudents(className).map(s => ({studentCode:s.studentCode, score:"", notes:""}))
+    };
+    data.assessments.push(assessment);
+  } else {
+    assessment.totalMarks = totalMarks;
+  }
+
+  const lines = pasted.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  let updated = 0, skipped = 0;
+  const warnings = [];
+
+  lines.forEach((line,index)=>{
+    let cols = line.includes("\t") ? line.split("\t") : splitCsvLine(line);
+    cols = cols.map(x=>String(x || "").trim());
+
+    const joined = cols.join(" ").toLowerCase();
+    if(index === 0 && (
+      joined.includes("student code") ||
+      joined.includes("score") ||
+      joined.includes("first name") ||
+      joined.includes("student name")
+    )){
+      return;
+    }
+
+    const match = findStudentForScoreImport(className, cols);
+    if(!match.student){
+      skipped++;
+      warnings.push(`Row ${index+1}: Student not found`);
+      return;
+    }
+
+    const rawScore = cols[match.scoreIndex];
+    const score = Number(rawScore);
+    if(rawScore === "" || Number.isNaN(score)){
+      skipped++;
+      warnings.push(`Row ${index+1}: Invalid score`);
+      return;
+    }
+    if(score > totalMarks){
+      skipped++;
+      warnings.push(`Row ${index+1}: Score higher than total marks`);
+      return;
+    }
+
+    let result = assessment.results.find(r => r.studentCode === match.student.studentCode);
+    if(!result){
+      result = {studentCode: match.student.studentCode, score:"", notes:""};
+      assessment.results.push(result);
+    }
+
+    result.score = score;
+    result.notes = cols[match.notesIndex] || result.notes || "";
+    updated++;
+  });
+
+  currentClass = className;
+  currentClassTab = "assessments";
+  save();
+  alert(`Imported ${updated} scores into ${assessmentName}. Skipped ${skipped}.` + (warnings.length ? "\n" + warnings.slice(0,10).join("\n") : ""));
+}
+
+function updateStudent(code,field,value){
+  const s=getStudent(code); if(!s) return;
+  if(field==="className"){
+    // This is the student's primary/home class label only; semester memberships are managed separately.
+    s[field]=value; if(value) addMembership(value,code);
+  } else s[field]=value;
+  save();
+}
+function updateStudentCode(oldCode,newCode){
+  if(!newCode) return;
+  if(oldCode !== newCode && getStudent(newCode)){ alert("This Student Code already exists."); render(); return; }
+  const s=getStudent(oldCode); if(!s) return;
+  s.studentCode=newCode;
+  Object.keys(data.classMemberships).forEach(c=>{ data.classMemberships[c]=data.classMemberships[c].map(x=>x===oldCode?newCode:x); });
+  data.assessments.forEach(a=>a.results.forEach(r=>{ if(r.studentCode===oldCode) r.studentCode=newCode; }));
+  save();
+}
+function deleteStudent(code){
+  if(currentPage==="class" && currentClass){
+    if(!confirm(`Remove this student from ${currentClass}? Earlier semester memberships and results will be kept.`)) return;
+    removeMembership(currentClass,code); save(); return;
+  }
+  if(!confirm("Delete this student master record and all of their results?")) return;
+  data.students=data.students.filter(s=>s.studentCode!==code);
+  Object.keys(data.classMemberships).forEach(c=>removeMembership(c,code));
+  data.assessments.forEach(a=>a.results=a.results.filter(r=>r.studentCode!==code));
+  save();
+}
+function addAssessmentColumn(c){
+  const name=val("newAssessmentName") || "New Assessment";
+  const date=val("newAssessmentDate") || new Date().toISOString().slice(0,10);
+  const total=Number(val("newAssessmentTotal") || 100);
+  data.assessments.push({id:uid(),name,date,className:c,totalMarks:total,results:classStudents(c).map(s=>({studentCode:s.studentCode,score:"",notes:""}))});
+  currentClassTab="assessments"; save();
+}
+function deleteAssessment(id){
+  if(!confirm("Delete this assessment column?")) return;
+  data.assessments=data.assessments.filter(a=>a.id!==id);
+  save();
+}
+function updateAssessment(id,field,value){
+  const a=data.assessments.find(x=>x.id===id); if(!a) return;
+  a[field]=field==="totalMarks"?Number(value):value;
+  save();
+}
+function getOrCreateResult(a,code,create=true){
+  let r=a.results.find(x=>x.studentCode===code);
+  if(!r && create){ r={studentCode:code,score:"",notes:""}; a.results.push(r); }
+  return r;
+}
+function updateResult(id,code,field,value){
+  const a=data.assessments.find(x=>x.id===id); if(!a) return;
+  const r=getOrCreateResult(a,code,true);
+  r[field]=field==="score"?(value===""?"":Number(value)):value;
+  save();
+}
+
+// Save a score without re-rendering the whole page, so keyboard focus stays in the grid.
+function updateResultCell(input){
+  const assessmentId=input.dataset.assessmentId;
+  const studentCode=input.dataset.studentCode;
+  const a=data.assessments.find(x=>x.id===assessmentId); if(!a) return;
+  const r=getOrCreateResult(a,studentCode,true);
+  const raw=input.value.trim();
+  r.score=raw==="" ? "" : Number(raw);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const percentEl=input.parentElement?.querySelector(".score-percent");
+  if(percentEl){
+    const p=pct(r.score,a.totalMarks);
+    percentEl.textContent=(p==="" ? "-" : p)+"%";
+  }
+}
+
+function scoreGridCell(row,col){
+  return document.querySelector(`.score-grid-cell[data-row="${row}"][data-col="${col}"]`);
+}
+
+function focusScoreGridCell(row,col){
+  const cell=scoreGridCell(row,col);
+  if(cell){ cell.focus(); cell.select(); return true; }
+  return false;
+}
+
+function handleScoreGridKeydown(event,input){
+  const row=Number(input.dataset.row), col=Number(input.dataset.col);
+  if(event.key==="Enter"){
+    event.preventDefault();
+    updateResultCell(input);
+    focusScoreGridCell(row+1,col);
+  } else if(event.key==="ArrowDown" && (event.ctrlKey || event.metaKey)){
+    event.preventDefault(); focusScoreGridCell(row+1,col);
+  } else if(event.key==="ArrowUp" && (event.ctrlKey || event.metaKey)){
+    event.preventDefault(); focusScoreGridCell(row-1,col);
+  }
+  // Tab and Shift+Tab use the browser's natural row-by-row input order.
+}
+
+function handleScoreGridPaste(event,startInput){
+  const text=event.clipboardData?.getData("text/plain");
+  if(!text || (!text.includes("\t") && !text.includes("\n") && !text.includes("\r"))) return;
+  event.preventDefault();
+
+  const rows=text.replace(/\r/g,"").split("\n");
+  if(rows.length && rows[rows.length-1]==="") rows.pop();
+  const matrix=rows.map(row=>row.split("\t"));
+  const startRow=Number(startInput.dataset.row), startCol=Number(startInput.dataset.col);
+  let lastCell=startInput, filled=0, skipped=0;
+
+  matrix.forEach((values,rOffset)=>{
+    values.forEach((value,cOffset)=>{
+      const cell=scoreGridCell(startRow+rOffset,startCol+cOffset);
+      if(!cell){ skipped++; return; }
+      const cleaned=String(value).trim().replace(/%$/,"");
+      if(cleaned!=="" && Number.isNaN(Number(cleaned))){ skipped++; return; }
+      cell.value=cleaned;
+      updateResultCell(cell);
+      lastCell=cell;
+      filled++;
+    });
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  lastCell.focus(); lastCell.select();
+  if(skipped){
+    setTimeout(()=>alert(`Pasted ${filled} score cells. ${skipped} cells were outside the table or were not numeric.`),0);
+  }
+}
+
+function toCSV(rows){
+  if(!rows.length) return "";
+  const headers=Object.keys(rows[0]);
+  const q=v=>`"${String(v ?? "").replaceAll('"','""')}"`;
+  // Quote headings as well as values so every column stays aligned in Excel.
+  return "\uFEFF" + headers.map(q).join(",") + "\r\n" +
+    rows.map(r=>headers.map(h=>q(r[h])).join(",")).join("\r\n");
+}
+
+function uniqueAssessmentExportLabels(assessments){
+  const counts = new Map();
+  return assessments.map(a=>{
+    const base = `${a.date} ${a.name}`.trim();
+    const next = (counts.get(base) || 0) + 1;
+    counts.set(base, next);
+    return {assessment:a, label: next === 1 ? base : `${base} (Record ${next})`};
+  });
+}
+function download(filename, content, type="text/csv;charset=utf-8"){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function exportStudents(){ download("All_Students.csv", toCSV(data.students.map(s=>({"First Name":s.firstName,"Last Name":s.lastName,"Preferred Name":s.preferredName,"Class":s.className,"Student Code":s.studentCode,"Notes":s.notes})))); }
+function exportClassStudents(c){ download(c+"_Students.csv", toCSV(classStudents(c).map(s=>({"First Name":s.firstName,"Last Name":s.lastName,"Preferred Name":s.preferredName,"Class":s.className,"Student Code":s.studentCode,"Notes":s.notes})))); }
+function exportClassResults(c){
+  const assessments=uniqueAssessmentExportLabels(classAssessments(c));
+  const rows=classStudents(c).map(s=>{
+    const row={"Student Name":studentName(s),"Student Code":s.studentCode,"Class":s.className};
+    assessments.forEach(({assessment:a,label})=>{
+      const r=a.results.find(x=>x.studentCode===s.studentCode);
+      row[`${label} Score`] = r?.score ?? "";
+      row[`${label} Percentage`] = pct(r?.score ?? "", a.totalMarks);
+    });
+    return row;
+  });
+  download(`${c}_All_Assessments_FIXED.csv`, toCSV(rows));
+}
+function exportAllResults(){
+  const rows=data.assessments.flatMap(a=>enrichedResults(a).map(r=>({"Assessment Name":a.name,"Assessment Date":a.date,"Class":a.className,"Student Code":r.studentCode,"Student Name":r.studentName,"Score":r.score,"Total Marks":a.totalMarks,"Percentage":r.percentage,"Class Median":r.classMedian,"Class Rank":r.rank,"Rank Change":r.rankChange,"Notes":r.notes})));
+  download("All_Assessment_Results.csv", toCSV(rows));
+}
+function exportStudentProfile(code){
+  const s=getStudent(code); if(!s) return;
+  const rows=studentResults(code).map(r=>({"Student Name":studentName(s),"Student Code":code,"Class":s.className,"Assessment Name":r.assessment,"Assessment Date":r.date,"Score":r.score,"Total Marks":r.totalMarks,"Percentage":r.percentage,"Class Median":r.classMedian,"Class Rank":r.rank,"Rank Change":r.rankChange,"Notes":r.notes}));
+  download(`${s.className}_${code}_Profile.csv`, toCSV(rows));
+}
+function exportBackup(){ download("Student_Results_Backup.json", JSON.stringify(data,null,2), "application/json;charset=utf-8"); }
+
+function parseCSV(text){
+  const rows=[]; let row=[],value="",inQ=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i], next=text[i+1];
+    if(ch==='"' && inQ && next==='"'){ value+='"'; i++; }
+    else if(ch==='"'){ inQ=!inQ; }
+    else if(ch===',' && !inQ){ row.push(value); value=""; }
+    else if((ch==='\n'||ch==='\r') && !inQ){
+      if(value!=="" || row.length){ row.push(value); rows.push(row); row=[]; value=""; }
+      if(ch==='\r' && next==='\n') i++;
+    } else value+=ch;
+  }
+  if(value!=="" || row.length){ row.push(value); rows.push(row); }
+  if(rows.length<2) return [];
+  const headers=rows[0].map(h=>h.trim());
+  return rows.slice(1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
+}
+function handleImport(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const text=e.target.result;
+    if(file.name.endsWith(".json")){
+      try{ data=JSON.parse(text); ensureMemberships(); save(); alert("Backup imported."); }catch(err){ alert("Invalid JSON backup."); }
+      return;
+    }
+    const rows=parseCSV(text);
+    if(!rows.length){ alert("No data found."); return; }
+    if(rows[0]["Assessment Name"] || rows[0]["Score"]) importResults(rows);
+    else importStudents(rows);
+  };
+  reader.readAsText(file);
+  event.target.value="";
+}
+function importStudents(rows){
+  let count=0, errors=[];
+  rows.forEach((r,i)=>{
+    const code=r["Student Code"];
+    if(!code){ errors.push(`Row ${i+2}: Missing Student Code`); return; }
+    let s=getStudent(code);
+    if(!s){ s={studentCode:code}; data.students.push(s); }
+    s.firstName=r["First Name"]||s.firstName||"";
+    s.lastName=r["Last Name"]||s.lastName||"";
+    s.preferredName=r["Preferred Name"]||s.preferredName||"";
+    s.className=s.className||r["Class"]||"";
+    s.notes=r["Notes"]||s.notes||"";
+    if(r["Class"]) addMembership(r["Class"],code);
+    count++;
+  });
+  save(); alert(`Imported ${count} student rows.`+(errors.length? "\n"+errors.join("\n"):""));
+}
+function importResults(rows){
+  let errors=[];
+  const groups={};
+  rows.forEach((r,i)=>{
+    if(!r["Student Code"]) errors.push(`Row ${i+2}: Missing Student Code`);
+    if(!r["Class"]) errors.push(`Row ${i+2}: Missing Class`);
+    if(Number(r["Score"]) > Number(r["Total Marks"])) errors.push(`Row ${i+2}: Score higher than Total Marks`);
+    if(!r["Student Code"] || !r["Class"] || Number(r["Score"]) > Number(r["Total Marks"])) return;
+    const key=[r["Assessment Name"]||"Imported Assessment", r["Assessment Date"]||new Date().toISOString().slice(0,10), r["Class"]].join("|");
+    groups[key]=groups[key]||[];
+    groups[key].push(r);
+    if(!getStudent(r["Student Code"])){
+      data.students.push({firstName:"",lastName:r["Student Name"]||"",preferredName:r["Student Name"]||"",className:r["Class"],studentCode:r["Student Code"],notes:"Imported from results"});
+    }
+    addMembership(r["Class"],r["Student Code"]);
+  });
+  Object.keys(groups).forEach(key=>{
+    const [name,date,className]=key.split("|");
+    const group=groups[key];
+    data.assessments.push({id:uid(),name,date,className,totalMarks:Number(group[0]["Total Marks"]||100),results:group.map(r=>({studentCode:r["Student Code"],score:Number(r["Score"]||0),notes:r["Notes"]||""}))});
+  });
+  save(); alert(`Imported result rows.`+(errors.length? "\n"+errors.join("\n"):""));
+}
+function resetDemo(){
+  if(confirm("Reset all data to demo data?")){ data=starterData(); save(); }
+}
+
+render();
+</script>
+</body>
+</html>
